@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You ❤️</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Poppins', sans-serif;
+            text-align: center;
+            overflow-x: hidden;
+            color: #fff;
+        }
+
+        h1 {
+            margin-top: 60px;
+            font-size: 45px;
+            color: #fff;
+            text-shadow: 2px 2px 6px rgba(0,0,0,0.3);
+        }
+
+        .btn {
+            margin-top: 30px;
+            padding: 16px 36px;
+            font-size: 22px;
+            border-radius: 40px;
+            border: none;
+            background: #fff;
+            cursor: pointer;
+            transition: 0.4s;
+        }
+
+        .btn:hover {
+            transform: scale(1.05);
+            background: #ffe1e8;
+        }
+
+        .hidden { display: none; }
+
+        .anime-container img {
+            margin-top: 35px;
+            border-radius: 20px;
+            width: 250px;
+            box-shadow: 0 4px 18px rgba(0,0,0,0.3);
+        }
+
+        .quote-box {
+            margin: 32px auto;
+            width: min(880px, 90%);
+            padding: 25px;
+            background: rgba(255,255,255,0.92);
+            border-radius: 14px;
+            font-size: 20px;
+            line-height: 1.6;
+            color: #4a0038;
+        }
+
+        .poem {
+            white-space: pre-line;
+            font-size: 22px;
+            margin-top: 18px;
+            color: #330018;
+        }
+
+        /* Floating hearts */
+        .heart {
+            position: fixed;
+            top: 110%;
+            font-size: 26px;
+            pointer-events: none;
+            animation: floatUp 6s linear;
+            opacity: 0.9;
+        }
+
+        @keyframes floatUp {
+            0% { transform: translateY(0) scale(1); opacity: 1; }
+            100% { transform: translateY(-140vh) scale(1.4); opacity: 0; }
+        }
+
+        .toast {
+            position: fixed;
+            left: 50%;
+            transform: translateX(-50%);
+            bottom: 36px;
+            background: rgba(255,255,255,0.96);
+            padding: 10px 18px;
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+            font-weight: 700;
+            color: #000;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Background Video -->
+    <video autoplay muted loop id="bgVideo" style="position: fixed; top: 0; left: 0; width: 100%; height: 110%; object-fit: cover; z-index: -2;">
+        <source src="love.mp4" type="video/mp4">
+    </video>
+
+    <h1 id="mainTitle">Hey... I Have Something Special For You ❤️</h1>
+
+    <button id="surpriseBtn" class="btn">Surprise Me 💕</button>
+
+    <div id="surpriseContent" class="hidden">
+        <div class="anime-container">
+            <img src="love1.png" alt="Anime Couple">
+        </div>
+
+        <div class="quote-box" id="quoteBox">
+            "In your eyes, I found my home. In your smile, I found my happiness. In your heart... I found my forever."
+        </div>
+
+        <div class="poem" id="poemBox">
+From the moment our paths crossed,
+something gentle began to bloom—
+a soft spark, a quiet smile,
+a feeling I couldn’t ignore.
+I didn’t know it then,
+but you were about to become
+my favorite part of every day.
+
+You are sunlight on a cold morning,
+warmth in the middle of my chaos,
+the peace I never knew I needed,
+the happiness I never expected to find.
+
+Your laughter is a melody,
+your eyes are a story,
+your voice is a comfort,
+and your presence…
+your presence feels like home.
+
+Every small moment with you—
+every talk, every smile, every silence—
+leaves an imprint on my heart.
+You don’t even try,
+and yet you mean so much to me.
+
+I don’t know what the future holds,
+but I know what I want it to include…
+you.
+Your hand in mine,
+your name next to mine,
+your heart beside mine.
+
+So today, with all the sincerity in me,
+I want to ask you something
+that comes straight from my heart…
+
+Will you allow me
+to love you the way you deserve?
+To care for you,
+to stand by you,
+to make you smile—
+not just today,
+but for as long as life allows?
+
+Will you be the one
+I call mine?
+Will you be the reason
+I become the best version of myself?
+Will you let me write
+a beautiful story with you?
+So today I ask...
+Will you be mine? ❤️✨
+        </div>
+
+        <h1>Will You Be Mine? ❤️💍</h1>
+
+        <button class="btn" id="acceptBtn">Yes, I Accept 💖</button>
+        <button class="btn" id="declineBtn" style="background:#fff6;">I need time</button>
+    </div>
+
+    <!-- Music -->
+    <audio id="bgMusic" loop>
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+    <audio id="acceptTune">
+        <source src="music.mp3" type="audio/mpeg">
+    </audio>
+
+<script>
+// State
+let heartsIntervalId = null;
+let surpriseShown = false;
+
+// Quotes list
+const quotes = [
+    "In your eyes, I found my home.",
+    "You are my today and all of my tomorrows.",
+    "I never believed in love until I met you.",
+    "Even a thousand lifetimes would fall short to love you enough."
+];
+
+// FIX: showSurprise function was missing
+function showSurprise() {
+    if (surpriseShown) return;
+    surpriseShown = true;
+
+    document.getElementById('surpriseContent').classList.remove('hidden');
+
+    const bg = document.getElementById('bgMusic');
+    try { bg.currentTime = 0; bg.play(); } catch(e){}
+
+    startHearts();
+    rotateQuotes();
+}
+
+function startHearts() {
+    if (heartsIntervalId) return;
+    heartsIntervalId = setInterval(() => {
+        const heart = document.createElement('div');
+        heart.className = 'heart';
+        heart.innerText = '❤️';
+        heart.style.left = Math.random() * 92 + 'vw';
+        heart.style.animationDuration = (4 + Math.random()*3) + 's';
+        document.body.appendChild(heart);
+        setTimeout(() => heart.remove(), 7000);
+    }, 380);
+}
+
+function rotateQuotes() {
+    const qb = document.getElementById('quoteBox');
+    let i = 0;
+
+    setInterval(() => {
+        i = (i + 1) % quotes.length;
+        qb.style.opacity = 0;
+        setTimeout(() => {
+            qb.textContent = quotes[i];
+            qb.style.opacity = 1;
+        }, 350);
+    }, 3500);
+}
+
+function acceptLove() {
+    const tune = document.getElementById('acceptTune');
+    try { tune.currentTime = 0; tune.play(); } catch(e){}
+    showToast("She said YES! 💖");
+
+    document.getElementById('mainTitle').textContent = "She said YES! 🎉";
+    document.getElementById('acceptBtn').disabled = true;
+}
+
+function showToast(text) {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = text;
+    document.body.appendChild(t);
+    setTimeout(() => t.remove(), 2500);
+}
+
+// Bind buttons
+document.getElementById('surpriseBtn').addEventListener('click', showSurprise);
+document.getElementById('acceptBtn').addEventListener('click', acceptLove);
+document.getElementById('declineBtn').addEventListener('click', () => showToast("It's okay, I respect your feelings ❤️"));
+</script>
+</body>
+</html>
